@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catatan Amplop & Kado Hajatan</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f3f6f4;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin: 0;
+      color: #065f46;
+    }
+    .subtitle {
+      font-size: 0.95rem;
+      color: #4b5563;
+      margin-top: 4px;
+    }
+
+    /* Live Rekap Pojok Kanan Atas */
+    .live-rekap {
+      background: #065f46;
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(6, 95, 70, 0.2);
+      min-width: 300px;
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #34d399;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .rekap-amount {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .rekap-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      opacity: 0.95;
+      gap: 10px;
+    }
+
+    /* Grid utama: Form kiri, Riwayat kanan */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .layout-grid { grid-template-columns: 1fr; }
+      .live-rekap { width: 100%; min-width: unset; }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* Tombol Tab Pilihan */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: #e5e7eb;
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: transparent;
+      color: #4b5563;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #065f46;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    label {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.08rem;
+      border: 2px solid #d1d5db;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus { border-color: #059669; }
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #059669;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-submit:hover { background: #047857; }
+    .btn-submit:disabled { background: #9ca3af; cursor: not-allowed; }
+    .status {
+      text-align: center;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      min-height: 20px;
+      font-weight: 600;
+    }
+
+    /* Riwayat & Pencarian */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .list-header h2 { font-size: 1.18rem; margin: 0; }
+    .search-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .search-input {
+      margin-bottom: 0;
+      padding: 11px 14px;
+      font-size: 1rem;
+    }
+    .btn-clear {
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-clear:hover { background: #e5e7eb; }
+    .btn-refresh {
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #e5e7eb;
+      color: #111827;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-refresh:hover { background: #d1d5db; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid #e5e7eb;
+      gap: 12px;
+    }
+    .item:last-child { border-bottom: none; }
+    .item-name { font-size: 1.05rem; font-weight: 600; }
+    .item-sub { font-size: 0.86rem; color: #6b7280; margin-top: 2px; }
+    .item-val-uang { font-size: 1.08rem; font-weight: 700; color: #059669; white-space: nowrap; }
+    .item-val-kado {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .empty { text-align: center; color: #6b7280; padding: 18px 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Catatan Amplop & Kado</h1>
+        <div class="subtitle">Otomatis terpisah ke tab Amplop & Kado di Google Sheet</div>
+      </div>
+
+      <!-- Live Rekap Pojok Kanan Atas -->
+      <div class="live-rekap">
+        <div class="live-badge"><span class="live-dot"></span> <span id="rekapLabel">Live Rekap Uang</span></div>
+        <div class="rekap-amount" id="totalUang">Rp 0</div>
+        <div class="rekap-meta">
+          <span id="countAmplop">0 amplop</span>
+          <span id="countKado">0 kado</span>
+          <span id="lastSync">Menunggu...</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout-grid">
+      <!-- Kolom Kiri: Form Input -->
+      <div class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabUang" onclick="switchTab('amplop')">💵 Uang / Amplop</button>
+          <button type="button" class="tab-btn" id="tabKado" onclick="switchTab('kado')">🎁 Hadiah / Kado</button>
+        </div>
+
+        <form id="giftForm">
+          <label for="nama">Nama Tamu</label>
+          <input type="text" id="nama" placeholder="Contoh: Bpk. Budi / Keluarga" required />
+
+          <label for="alamat">Alamat / Keterangan (Opsional)</label>
+          <input type="text" id="alamat" placeholder="Contoh: RT 02 / Tetangga / Teman kerja" />
+
+          <!-- Field khusus Amplop / Uang -->
+          <div id="fieldUang">
+            <label for="nominal">Nominal Amplop (Rp)</label>
+            <input type="text" id="nominal" inputmode="numeric" placeholder="Contoh: 100.000" required />
+          </div>
+
+          <!-- Field khusus Kado -->
+          <div id="fieldKado" class="hidden">
+            <label for="barang">Nama Kado / Hadiah</label>
+            <input type="text" id="barang" placeholder="Contoh: Blender, Bedcover, Kado bungkus" />
+          </div>
+
+          <button type="submit" class="btn-submit" id="btnSubmit">Simpan Amplop</button>
+          <div class="status" id="statusMsg"></div>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Riwayat & Pencarian -->
+      <div class="card">
+        <div class="list-header">
+          <h2 id="listTitle">Riwayat Amplop (Uang)</h2>
+          <button type="button" class="btn-refresh" onclick="loadData()">Muat Ulang</button>
+        </div>
+
+        <div class="search-box">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Cari nama tamu, alamat, atau kado..."
+            aria-label="Cari nama tamu"
+          />
+          <button type="button" class="btn-clear" onclick="clearSearch()">Reset</button>
+        </div>
+
+        <div id="historyList">
+          <div class="empty">Memuat data...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "PASTE_URL_WEB_APP_DISINI";
+
+    let currentTab = "amplop";
+    let cacheAmplop = [];
+    let cacheKado = [];
+
+    const tabUang = document.getElementById("tabUang");
+    const tabKado = document.getElementById("tabKado");
+    const fieldUang = document.getElementById("fieldUang");
+    const fieldKado = document.getElementById("fieldKado");
+    const nominalInput = document.getElementById("nominal");
+    const barangInput = document.getElementById("barang");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const listTitle = document.getElementById("listTitle");
+    const rekapLabel = document.getElementById("rekapLabel");
+    const searchInput = document.getElementById("searchInput");
+    const statusMsg = document.getElementById("statusMsg");
+    const historyList = document.getElementById("historyList");
+    const totalUang = document.getElementById("totalUang");
+    const countAmplop = document.getElementById("countAmplop");
+    const countKado = document.getElementById("countKado");
+    const lastSync = document.getElementById("lastSync");
+    const form = document.getElementById("giftForm");
+
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka).toLocaleString("id-ID");
+    }
+
+    function getCurrentTime() {
+      return new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // Format titik ribuan otomatis
+    nominalInput.addEventListener("input", function () {
+      const angka = this.value.replace(/[^0-9]/g, "");
+      this.value = angka ? Number(angka).toLocaleString("id-ID") : "";
+    });
+
+    searchInput.addEventListener("input", function () {
+      renderList();
+      updateRekap();
+    });
+
+    function clearSearch() {
+      searchInput.value = "";
+      renderList();
+      updateRekap();
+      searchInput.focus();
+    }
+
+    function getFilteredItems() {
+      const q = searchInput.value.trim().toLowerCase();
+      const source = currentTab === "amplop" ? cacheAmplop : cacheKado;
+      if (!q) return source;
+
+      return source.filter(item => {
+        const nama = String(item.nama || "").toLowerCase();
+        const alamat = String(item.alamat || "").toLowerCase();
+        const barang = String(item.barang || "").toLowerCase();
+        return nama.includes(q) || alamat.includes(q) || barang.includes(q);
+      });
+    }
+
+    function updateRekap() {
+      const q = searchInput.value.trim();
+      const filteredAmplop = q
+        ? cacheAmplop.filter(item => {
+            const nama = String(item.nama || "").toLowerCase();
+            const alamat = String(item.alamat || "").toLowerCase();
+            const key = q.toLowerCase();
+            return nama.includes(key) || alamat.includes(key);
+          })
+        : cacheAmplop;
+
+      const total = filteredAmplop.reduce((sum, item) => sum + (Number(item.nominal) || 0), 0);
+      rekapLabel.textContent = q ? "Rekap Hasil Cari" : "Live Rekap Uang";
+      totalUang.textContent = formatRupiah(total);
+      countAmplop.textContent = `${filteredAmplop.length} amplop`;
+      countKado.textContent = `${cacheKado.length} kado`;
+    }
+
+    function switchTab(jenis) {
+      currentTab = jenis;
+      statusMsg.textContent = "";
+
+      if (jenis === "amplop") {
+        tabUang.classList.add("active");
+        tabKado.classList.remove("active");
+        fieldUang.classList.remove("hidden");
+        fieldKado.classList.add("hidden");
+        nominalInput.required = true;
+        barangInput.required = false;
+        btnSubmit.textContent = "Simpan Amplop";
+        listTitle.textContent = "Riwayat Amplop (Uang)";
+      } else {
+        tabKado.classList.add("active");
+        tabUang.classList.remove("active");
+        fieldKado.classList.remove("hidden");
+        fieldUang.classList.add("hidden");
+        nominalInput.required = false;
+        barangInput.required = true;
+        btnSubmit.textContent = "Simpan Kado";
+        listTitle.textContent = "Riwayat Hadiah / Kado";
+      }
+
+      renderList();
+      updateRekap();
+    }
+
+    function renderList() {
+      const rows = getFilteredItems();
+      const q = searchInput.value.trim();
+
+      if (currentTab === "amplop") {
+        if (rows.length === 0) {
+          historyList.innerHTML = q
+            ? '<div class="empty">Tidak ada tamu amplop yang cocok dengan pencarian.</div>'
+            : '<div class="empty">Belum ada catatan amplop.</div>';
+          return;
+        }
+        historyList.innerHTML = rows.map(item => `
+          <div class="item">
+            <div>
+              <div class="item-name">${item.nama}</div>
+              <div class="item-sub">${item.alamat} • ${item.waktu}</div>
+            </div>
+            <div class="item-val-uang">${formatRupiah(item.nominal)}</div>
+          </div>
+        `).join("");
+      } else {
+        if (rows.length === 0) {
+          historyList.innerHTML = q
+            ? '<div class="empty">Tidak ada tamu kado yang cocok dengan pencarian.</div>'
+            : '<div class="empty">Belum ada catatan kado.</div>';
+          return;
+        }
+        historyList.innerHTML = rows.map(item => `
+          <div class="item">
+            <div>
+              <div class="item-name">${item.nama}</div>
+              <div class="item-sub">${item.alamat} • ${item.waktu}</div>
+            </div>
+            <div class="item-val-kado">${item.barang}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        cacheAmplop = json.amplop || [];
+        cacheKado = json.kado || [];
+        lastSync.textContent = "Update " + getCurrentTime();
+
+        renderList();
+        updateRekap();
+      } catch (err) {
+        historyList.innerHTML = '<div class="empty">Gagal memuat data. Cek URL Web App.</div>';
+        lastSync.textContent = "Gagal sync";
+      }
+    }
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const nama = document.getElementById("nama").value.trim();
+      const alamat = document.getElementById("alamat").value.trim();
+
+      let payload = { jenis: currentTab, nama, alamat };
+
+      if (currentTab === "amplop") {
+        const nominal = Number(nominalInput.value.replace(/[^0-9]/g, ""));
+        if (!nama || !nominal) {
+          statusMsg.style.color = "#b91c1c";
+          statusMsg.textContent = "Mohon isi nama tamu dan nominal dengan benar.";
+          return;
+        }
+        payload.nominal = nominal;
+      } else {
+        const barang = barangInput.value.trim();
+        if (!nama || !barang) {
+          statusMsg.style.color = "#b91c1c";
+          statusMsg.textContent = "Mohon isi nama tamu dan nama kado.";
+          return;
+        }
+        payload.barang = barang;
+      }
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "Menyimpan...";
+      statusMsg.textContent = "";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        statusMsg.style.color = "#059669";
+        statusMsg.textContent = currentTab === "amplop" ? "Amplop berhasil tersimpan!" : "Kado berhasil tersimpan!";
+        form.reset();
+        setTimeout(loadData, 800);
+      } catch (err) {
+        statusMsg.style.color = "#b91c1c";
+        statusMsg.textContent = "Gagal menyimpan, coba lagi.";
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = currentTab === "amplop" ? "Simpan Amplop" : "Simpan Kado";
+      }
+    });
+
+    loadData();
+    setInterval(loadData, 30000);
+  </script>
+</body>
+</html>
